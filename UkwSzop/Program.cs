@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using UkwSzop.DAL;
+using UkwSzop.Infrastructures;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,6 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<FilmsContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("LocalDB")));
+builder.Services.AddSession();
+builder.Services.AddScoped<ICartManager, Cart>();
 
 var app = builder.Build();
 
@@ -20,6 +23,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseSession();
 
 app.UseAuthorization();
 

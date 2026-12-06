@@ -1,0 +1,49 @@
+@model IEnumerable<UkwSzop.Infrastructures.CartItem>
+
+@{
+    ViewData["Title"] = "Koszyk";
+}
+
+<h2>Twój koszyk</h2>
+
+@if (Model != null && Model.Any())
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Tytuł</th>
+                <th>Ilość</th>
+                <th>Cena jednostkowa</th>
+                <th>Wartość</th>
+                <th>Akcje</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{ int i = 1; }
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@(i++)</td>
+                    <td>@item.Film.Title</td>
+                    <td>@item.Quantity</td>
+                    <td>@item.Film.Price zł</td>
+                    <td>@item.Value zł</td>
+                    <td>
+                        <a class="btn btn-sm btn-danger" href="@Url.Action("RemoveFromCart", "Cart", new { id = item.Film.Id })">Usuń</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="4" class="text-end"><strong>Razem:</strong></td>
+                <td colspan="2"><strong>@ViewBag.TotalPrice zł</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+}
+else
+{
+    <p>Brak elementów w koszyku.</p>
+}
