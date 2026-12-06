@@ -1,3 +1,4 @@
+@using System.Globalization
 @model IEnumerable<CartItem>
 
 @{
@@ -36,6 +37,7 @@
         padding: 0.25rem 0.5rem;
         transition: color 0.15s ease-in-out;
         text-decoration: none;
+        cursor: pointer;
     }
 
     .btn-remove:hover {
@@ -58,40 +60,90 @@
         </div>
 
         <!-- Lista produktów -->
-        @if (Model != null && Model.Any())
-        {
-            <ul class="list-group list-group-flush">
-                @foreach (var cartItem in Model)
-                {
-                    <li class="list-group-item cart-item p-4 d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="mb-1 fw-semibold">@cartItem.Film.Title</h6>
-                            <small class="text-muted">Ilość: @cartItem.Quantity szt.</small>
-                        </div>
-                        <div class="d-flex align-items-center gap-3">
-                            <span class="fw-semibold">@cartItem.Value zł</span>
-                            <a class="btn-remove"
-                               href="@Url.Action("RemoveFromCart", "Cart", new { id = cartItem.Film.Id })"
-                               title="Usuń produkt"
-                               aria-label="Usuń produkt">
-                                Usuń
-                            </a>
-                        </div>
-                    </li>
-                }
-            </ul>
-        }
-        else
-        {
-            <div class="p-4 text-muted">
-                Brak elementów w koszyku.
-            </div>
-        }
+        <div id="cart-items-wrapper">
+            @if (Model != null && Model.Any())
+            {
+                <ul class="list-group list-group-flush" id="cart-items-list">
+                    @foreach (var cartItem in Model)
+                    {
+                        <li class="list-group-item cart-item p-4 d-flex justify-content-between align-items-center"
+                            id="cart-item-@cartItem.Film.Id">
+                            <div>
+                                <h6 class="mb-1 fw-semibold">@cartItem.Film.Title</h6>
+                                <small class="text-muted">
+                                    Ilość: <span id="item-quantity-@cartItem.Film.Id">@cartItem.Quantity</span> szt.
+                                </small>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="fw-semibold"
+                                      id="item-value-@cartItem.Film.Id"
+                                      data-unit-price="@cartItem.Film.Price.ToString(CultureInfo.InvariantCulture)">
+                                    @cartItem.Value zł
+                                </span>
+                                <a class="btn-remove"
+                                   href="@Url.Action("RemoveFromCart", "Cart", new { id = cartItem.Film.Id })"
+                                   data-id="@cartItem.Film.Id"
+                                   title="Usuń produkt"
+                                   aria-label="Usuń produkt">
+                                    Usuń
+                                </a>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <div class="p-4 text-muted">
+                    Brak elementów w koszyku.
+                </div>
+            }
+        </div>
 
         <!-- Podsumowanie -->
         <div class="cart-summary p-4 d-flex justify-content-between align-items-center">
             <span class="fs-5 text-muted">Suma do zapłaty:</span>
-            <span class="fs-4 fw-bold text-dark">@ViewBag.total zł</span>
+            <span class="fs-4 fw-bold text-dark"><span id="cart-total">@ViewBag.total</span> zł</span>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.btn-remove').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.preventDefault();
+
+                const response = await fetch(btn.href);
+                if (!response.ok) return;
+
+                const data = await response.json();
+                const itemEl = document.getElementById(`cart-item-${data.itemId}`);
+
+                if (data.itemQuantity === 0) {
+                    if (itemEl) itemEl.remove();
+
+                    const list = document.getElementById('cart-items-list');
+                    if (list && list.children.length === 0) {
+                        document.getElementById('cart-items-wrapper').innerHTML =
+                            '<div class="p-4 text-muted">Brak elementów w koszyku.</div>';
+                    }
+                } else {
+                    const qtyEl = document.getElementById(`item-quantity-${data.itemId}`);
+                    const valEl = document.getElementById(`item-value-${data.itemId}`);
+
+                    if (qtyEl) qtyEl.textContent = data.itemQuantity;
+                    if (valEl) {
+                        const unitPrice = parseFloat(valEl.dataset.unitPrice);
+                        valEl.textContent = (unitPrice * data.itemQuantity).toFixed(2).replace('.', ',') + ' zł';
+                    }
+                }
+
+                const totalEl = document.getElementById('cart-total');
+                if (totalEl) {
+                    totalEl.textContent = Number(data.cartValue).toFixed(2).replace('.', ',');
+                }
+            });
+        });
+    </script>
+}

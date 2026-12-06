@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using UkwSzop.DAL;
 using UkwSzop.Infrastructures;
+using UkwSzop.Models;
 
 namespace UkwSzop.Controllers
 {
@@ -32,9 +33,14 @@ namespace UkwSzop.Controllers
 
         public IActionResult RemoveFromCart(int id)
         {
-            cartManager.RemoveFromCart(HttpContext.Session, id);
+            var model = new RemoveItemViewModel()
+            {
+                itemId = id,
+                itemQuantity = cartManager.RemoveFromCart(HttpContext.Session, id),
+                cartValue = cartManager.GetCartValue(HttpContext.Session)
+            };
 
-            return RedirectToAction("Index");
+            return Json(model);
         }
     }
 }

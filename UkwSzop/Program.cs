@@ -9,7 +9,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<FilmsContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("LocalDB")));
 builder.Services.AddSession();
-builder.Services.AddScoped<ICartManager, Cart>();
+builder.Services.AddScoped<ICartManager, CartManager>();
 
 var app = builder.Build();
 
