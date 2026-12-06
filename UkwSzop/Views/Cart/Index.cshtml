@@ -1,49 +1,97 @@
-@model IEnumerable<UkwSzop.Infrastructures.CartItem>
+@model IEnumerable<CartItem>
 
 @{
     ViewData["Title"] = "Koszyk";
 }
 
-<h2>Twój koszyk</h2>
+@section Styles {
+    body {
+        background-color: #f8f9fa;
+    }
 
-@if (Model != null && Model.Any())
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Tytuł</th>
-                <th>Ilość</th>
-                <th>Cena jednostkowa</th>
-                <th>Wartość</th>
-                <th>Akcje</th>
-            </tr>
-        </thead>
-        <tbody>
-            @{ int i = 1; }
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@(i++)</td>
-                    <td>@item.Film.Title</td>
-                    <td>@item.Quantity</td>
-                    <td>@item.Film.Price zł</td>
-                    <td>@item.Value zł</td>
-                    <td>
-                        <a class="btn btn-sm btn-danger" href="@Url.Action("RemoveFromCart", "Cart", new { id = item.Film.Id })">Usuń</a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-        <tfoot>
-            <tr>
-                <td colspan="4" class="text-end"><strong>Razem:</strong></td>
-                <td colspan="2"><strong>@ViewBag.TotalPrice zł</strong></td>
-            </tr>
-        </tfoot>
-    </table>
+    .cart-container {
+        max-width: 720px;
+        margin: 3rem auto;
+    }
+
+    .cart-card {
+        background-color: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 0.75rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .cart-item {
+        transition: background-color 0.15s ease-in-out;
+    }
+
+    .cart-item:hover {
+        background-color: #fcfcfc;
+    }
+
+    .btn-remove {
+        color: #adb5bd;
+        background: transparent;
+        border: none;
+        padding: 0.25rem 0.5rem;
+        transition: color 0.15s ease-in-out;
+        text-decoration: none;
+    }
+
+    .btn-remove:hover {
+        color: #dc3545;
+    }
+
+    .cart-summary {
+        background-color: #f8f9fa;
+        border-top: 1px solid #e9ecef;
+        border-bottom-left-radius: 0.75rem;
+        border-bottom-right-radius: 0.75rem;
+    }
 }
-else
-{
-    <p>Brak elementów w koszyku.</p>
-}
+
+<div class="container cart-container">
+    <div class="cart-card">
+        <!-- Nagłówek -->
+        <div class="p-4 border-bottom">
+            <h4 class="mb-0 fw-semibold">Twój koszyk</h4>
+        </div>
+
+        <!-- Lista produktów -->
+        @if (Model != null && Model.Any())
+        {
+            <ul class="list-group list-group-flush">
+                @foreach (var cartItem in Model)
+                {
+                    <li class="list-group-item cart-item p-4 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1 fw-semibold">@cartItem.Film.Title</h6>
+                            <small class="text-muted">Ilość: @cartItem.Quantity szt.</small>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="fw-semibold">@cartItem.Value zł</span>
+                            <a class="btn-remove"
+                               href="@Url.Action("RemoveFromCart", "Cart", new { id = cartItem.Film.Id })"
+                               title="Usuń produkt"
+                               aria-label="Usuń produkt">
+                                Usuń
+                            </a>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <div class="p-4 text-muted">
+                Brak elementów w koszyku.
+            </div>
+        }
+
+        <!-- Podsumowanie -->
+        <div class="cart-summary p-4 d-flex justify-content-between align-items-center">
+            <span class="fs-5 text-muted">Suma do zapłaty:</span>
+            <span class="fs-4 fw-bold text-dark">@ViewBag.total zł</span>
+        </div>
+    </div>
+</div>

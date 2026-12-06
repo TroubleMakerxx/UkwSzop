@@ -18,7 +18,7 @@ namespace UkwSzop.Controllers
         public IActionResult Index()
         {
             var cart = cartManager.GetItems(HttpContext.Session);
-            ViewBag.TotalPrice = cartManager.GetCartValue(HttpContext.Session);
+            ViewBag.total = cartManager.GetCartValue(HttpContext.Session);
 
             return View(cart);
         }
