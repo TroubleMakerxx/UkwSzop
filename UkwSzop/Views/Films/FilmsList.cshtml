@@ -1,31 +1,31 @@
-@model IEnumerable<UkwSzop.Models.Film>
+@model IEnumerable<Film>
 
 @{
     ViewData["Title"] = "Filmy z kategorii";
 }
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Tytuł filmu</th>
-            <th>Reżyser</th>
-            <th>Data dodania</th>
-            <th>Cena</th>
-            <th>Koszyk</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var film in Model)
-        {
-            <tr>
-                <td>@film.Title</td>
-                <td>@film.Director</td>
-                <td>@film.DateAdded.ToString("dd.MM.yyyy")</td>
-                <td>@film.Price zł</td>
-                <td>
-                    <a class="btn btn-sm btn-primary" href="@Url.Action("AddToCart", "Cart", new { id = film.Id })">Dodaj do koszyka</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<h2 class="mb-4">Nasze produkty</h2>
+<div class="row g-4" id="products">
+
+    @foreach (var film in Model)
+    {
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3 product"
+             data-category="@film.Category.Name">
+            <div class="card product-card">
+                <img src="https://picsum.photos/400/300?random=@film.Id"
+                     class="card-img-top" alt="@film.Title">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">@film.Title</h5>
+                    <p class="card-text text-muted">
+                        @film.Desc
+                    </p>
+                    <p class="product-price mt-auto">@film.Price zł</p>
+                    <a href="@Url.Action("AddToCart", "Cart", new { id = film.Id })"
+                       class="btn btn-primary w-100 add-to-cart">
+                        Dodaj do koszyka
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
